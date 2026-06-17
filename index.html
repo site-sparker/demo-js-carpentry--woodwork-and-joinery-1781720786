@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Carpentry, Woodwork and Joinery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* DEMO MODE OVERRIDES */
+        .site-sparker-banner {
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .site-sparker-watermark-bottom {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 1001;
+            opacity: 0.8;
+        }
+
+        body {
+            position: relative;
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.03) 0px 10px,
+                transparent 10px 20px
+            );
+            background-size: 500px 500px;
+            background-position: center center;
+            background-repeat: repeat;
+        }
+
+        .background-watermark-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 100px;
+            color: rgba(10, 26, 47, 0.05); /* Very low opacity navy */
+            text-transform: uppercase;
+            letter-spacing: 20px;
+            white-space: nowrap;
+            pointer-events: none; /* So it doesn't interfere with clicks */
+            z-index: -1;
+        }
+
+        .cta-button, .disabled-form-notice {
+            cursor: pointer; /* Indicate interactivity, even if demo */
+        }
+        .disabled-form-notice {
+            font-size: 0.8em;
+            color: #777;
+            margin-top: 10px;
+            text-align: center;
+            display: block; /* Ensure it's on its own line */
+        }
+
+        /* END DEMO MODE OVERRIDES */
+
+        :root {
+            --primary-dark: #0A1A2F; /* Deep Navy */
+            --primary-charcoal: #222831; /* Charcoal */
+            --accent-gold: #C9A96E; /* Gold/Amber */
+            --accent-white: #FFFFFF;
+            --heading-font: 'Playfair Display', serif;
+            --body-font: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--body-font);
+            color: var(--accent-white);
+            background-color: var(--primary-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--heading-font);
+            color: var(--accent-white);
+            margin-bottom: 20px;
+        }
+
+        p {
+            margin-bottom: 20px;
+        }
+
+        a {
+            color: var(--accent-gold);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: var(--accent-white);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(to bottom, var(--primary-dark) 70%, rgba(10, 26, 47, 0) 100%), url('https://via.placeholder.com/1920x1080/0A1A2F/C9A96E?text=JS+Carpentry+Hero+Image') center center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-dark) 50%, rgba(10, 26, 47, 0) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--accent-gold);
+            color: var(--primary-dark);
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+            box-shadow: 0 8px 20px rgba(201, 169, 110, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            background-color: var(--accent-white);
+            color: var(--primary-dark);
+        }
+
+        /* Trust Bar */
+        .trust-bar {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 20px 0;
+            text-align: center;
+            border-top: 1px solid rgba(201, 169, 110, 0.2);
+            border-bottom: 1px solid rgba(201, 169, 110, 0.2);
+            margin: 40px 0;
+        }
+
+        .trust-bar .container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .trust-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .trust-bar-rating {
+            font-size: 24px;
+            color: var(--accent-gold);
+        }
+
+        .trust-bar-rating span {
+            font-size: 18px;
+            color: var(--accent-white);
+            margin-left: 5px;
+        }
+
+        .trust-bar-strength {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+        }
+
+        /* Sections General Styling */
+        section {
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        section h2 {
+            text-align: center;
+            font-size: 38px;
+            margin-bottom: 50px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--accent-gold);
+        }
+
+        /* Services */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background-color: var(--primary-charcoal);
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .service-card .icon {
+            font-size: 40px;
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .service-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--accent-white);
+        }
+
+        .service-card p {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Testimonials */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .testimonial-card {
+            background-color: var(--primary-charcoal);
+            padding: 40px;
+            border-radius: 8px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            border: 1px solid rgba(201, 169, 110, 0.1);
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .testimonial-stars {
+            color: var(--accent-gold);
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .testimonial-card p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.85);
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+
+        .testimonial-author {
+            font-size: 15px;
+            color: var(--accent-white);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        /* About Us */
+        .about-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .about-content h3 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: var(--accent-gold);
+        }
+
+        .about-content p {
+            font-size: 17px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Process */
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+
+        .process-step {
+            background-color: var(--primary-charcoal);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 169, 110, 0.05);
+        }
+
+        .process-step .icon {
+            font-size: 35px;
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .process-step h4 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--accent-white);
+        }
+
+        .process-step p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Contact */
+        .contact-section {
+            background-color: var(--primary-charcoal);
+            padding: 60px 0;
+        }
+
+        .contact-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            justify-content: center;
+        }
+
+        .contact-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .contact-info h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: var(--accent-gold);
+        }
+
+        .contact-info p {
+            font-size: 17px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        .contact-info p strong {
+            color: var(--accent-white);
+        }
+
+        .contact-form-wrapper {
+            flex: 1;
+            min-width: 350px;
+            background-color: var(--primary-dark);
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 169, 110, 0.08);
+        }
+
+        .contact-form-wrapper h3 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--accent-gold);
+        }
+
+        .contact-form-wrapper .form-group {
+            margin-bottom: 20px;
+        }
+
+        .contact-form-wrapper label {
+            display: block;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .contact-form-wrapper input[type="text"],
+        .contact-form-wrapper input[type="email"],
+        .contact-form-wrapper textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--primary-dark);
+            border: 1px solid rgba(201, 169, 110, 0.15);
+            border-radius: 5px;
+            color: var(--accent-white);
+            font-family: var(--body-font);
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .contact-form-wrapper input:focus,
+        .contact-form-wrapper textarea:focus {
+            border-color: var(--accent-gold);
+            outline: none;
+        }
+
+        .contact-form-wrapper textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .contact-form-wrapper .cta-button {
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary-charcoal);
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+            padding: 30px 0;
+            font-size: 14px;
+            border-top: 1px solid rgba(201, 169, 110, 0.1);
+        }
+
+        footer a {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        footer a:hover {
+            color: var(--accent-gold);
+        }
+
+        /* Animations */
+        [data-scroll-reveal] {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        [data-scroll-reveal].is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+            .hero p {
+                font-size: 18px;
+            }
+            .trust-bar .container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .services-grid, .testimonials-grid, .process-grid {
+                grid-template-columns: 1fr;
+            }
+            section h2 {
+                font-size: 32px;
+            }
+            .contact-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            .contact-form-wrapper {
+                width: 100%;
+            }
+            .background-watermark-text {
+                font-size: 70px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 30px;
+            }
+            .hero p {
+                font-size: 16px;
+            }
+            .cta-button {
+                font-size: 16px;
+                padding: 12px 25px;
+            }
+            .service-card, .testimonial-card, .process-step {
+                padding: 30px 20px;
+            }
+            .contact-form-wrapper {
+                padding: 30px 20px;
+            }
+            .background-watermark-text {
+                font-size: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="site-sparker-banner">DEMO WEBSITE CREATED BY SITE SPARKER</div>
+    <div class="background-watermark-text">SITE SPARKER DEMO</div>
+
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <h1>Masterful Woodwork & Joinery</h1>
+            <p>Precision, Craftsmanship, and Timeless Quality for Your Home.</p>
+            <a href="#services" class="cta-button">Explore Services</a>
+        </div>
+    </header>
+
+    <section class="trust-bar">
+        <div class="container">
+            <div class="trust-bar-item">
+                <span class="trust-bar-rating">★★★★☆</span> 4.9 Stars
+                <span>(58 Reviews)</span>
+            </div>
+            <div class="trust-bar-item">
+                <span class="trust-bar-strength">✧ Expert Craftsmanship</span>
+            </div>
+            <div class="trust-bar-item">
+                <span class="trust-bar-strength">✧ Reliable & Punctual</span>
+            </div>
+            <div class="trust-bar-item">
+                <span class="trust-bar-strength">✧ Uncompromising Quality</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <div class="container">
+            <h2>Our Craftsmanship</h2>
+            <div class="services-grid">
+                <div class="service-card" data-scroll-reveal>
+                    <span class="icon">⚡</span>
+                    <h3>Bespoke Furniture</h3>
+                    <p>From unique statement pieces to functional, space-saving designs, we bring your furniture visions to life with exceptional detail.</p>
+                </div>
+                <div class="service-card" data-scroll-reveal>
+                    <span class="icon">🔧</span>
+                    <h3>Custom Joinery</h3>
+                    <p>Staircases, cabinets, shelving, and more. Tailored solutions that perfectly integrate with your space and style.</p>
+                </div>
+                <div class="service-card" data-scroll-reveal>
+                    <span class="icon">🛡️</span>
+                    <h3>Restoration & Repair</h3>
+                    <p>Preserving the beauty and integrity of existing woodwork, bringing antique pieces and structures back to their former glory.</p>
+                </div>
+                <div class="service-card" data-scroll-reveal>
+                    <span class="icon">⏱️</span>
+                    <h3>Renovations & Installations</h3>
+                    <p>Seamless integration of new woodwork into your renovation projects, ensuring a cohesive and high-quality finish.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials">
+        <div class="container">
+            <h2>What Our Clients Say</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card" data-scroll-reveal>
+                    <span class="testimonial-stars">★★★★★</span>
+                    <p>"The craftsmanship is second to none. Absolutely delighted with the bespoke cabinetry."</p>
+                    <div class="testimonial-author">Verified Customer</div>
+                </div>
+                <div class="testimonial-card" data-scroll-reveal>
+                    <span class="testimonial-stars">★★★★★</span>
+                    <p>"JS Carpentry delivered on time and to an incredibly high standard. Highly recommend!"</p>
+                    <div class="testimonial-author">Verified Customer</div>
+                </div>
+                <div class="testimonial-card" data-scroll-reveal>
+                    <span class="testimonial-stars">★★★★★</span>
+                    <p>"Professional from start to finish. The attention to detail is remarkable. My new staircase is a work of art."</p>
+                    <div class="testimonial-author">Verified Customer</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="about-content">
+                <h3 data-scroll-reveal>A Legacy of Woodcraft</h3>
+                <p data-scroll-reveal>At JS Carpentry, Woodwork and Joinery, we believe in the enduring beauty and strength of wood. Our passion for this timeless material, combined with decades of collective experience, allows us to create exceptional pieces and services for discerning clients. We approach every project with meticulous attention to detail, a commitment to quality, and a deep respect for the craft. From concept to completion, we're dedicated to exceeding expectations and building lasting relationships.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="process">
+        <div class="container">
+            <h2>Our Simple Process</h2>
+            <div class="process-grid">
+                <div class="process-step" data-scroll-reveal>
+                    <span class="icon">1</span>
+                    <h4>Consultation & Design</h4>
+                    <p>We listen to your needs and collaborate on designs that fit your vision and space perfectly.</p>
+                </div>
+                <div class="process-step" data-scroll-reveal>
+                    <span class="icon">2</span>
+                    <h4>Craftsmanship</h4>
+                    <p>Our skilled artisans meticulously craft your project using premium materials and time-honored techniques.</p>
+                </div>
+                <div class="process-step" data-scroll-reveal>
+                    <span class="icon">3</span>
+                    <h4>Installation & Completion</h4>
+                    <p>Flawless installation and a final walkthrough ensure your complete satisfaction.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3 data-scroll-reveal>Get In Touch</h3>
+                    <p data-scroll-reveal>Ready to discuss your next project? Whether it's a custom piece of furniture, a renovation, or intricate joinery, we're here to help.</p>
+                    <p data-scroll-reveal><strong>Phone:</strong> 07474 188065</p>
+                    <p data-scroll-reveal><strong>Address:</strong> 15 Searles Cl, Alresford SO24 9NF</p>
+                    <p data-scroll-reveal>We serve clients across the region with dedication and expertise.</p>
+                </div>
+                <div class="contact-form-wrapper">
+                    <h3 data-scroll-reveal>Send Us a Message</h3>
+                    <form action="#" method="post">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" required placeholder="Your Full Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required placeholder="Your Email Address">
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" required placeholder="Tell us about your project..."></textarea>
+                        </div>
+                        <a href="javascript:void(0);" class="cta-button" onclick="alert('Demo Website – Contact Hector Ulph to activate.');">Send Message</a>
+                    </form>
+                    <div class="disabled-form-notice">This demo version is not active.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            &copy; 2023 JS Carpentry, Woodwork and Joinery. All rights reserved. | Website preview created by Site Sparker. Contact us to activate.
+        </div>
+    </footer>
+
+    <div class="site-sparker-watermark-bottom">Preview Only</div>
+
+    <script>
+        // Simple Scroll Reveal Animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const scrollReveal = () => {
+                const reveals = document.querySelectorAll('[data-scroll-reveal]');
+                reveals.forEach(reveal => {
+                    const elementTop = reveal.getBoundingClientRect().top;
+                    const windowHeight = window.innerHeight;
+                    if (elementTop < windowHeight - 50) { // Adjust '50' for sensitivity
+                        reveal.classList.add('is-visible');
+                    }
+                });
+            };
+
+            window.addEventListener('scroll', scrollReveal);
+            scrollReveal(); // Initial check on load
+        });
+
+        // Demo CTA Button Alert
+        document.querySelectorAll('.cta-button').forEach(button => {
+            button.addEventListener('click', function() {
+                alert('Demo Website – Contact Hector Ulph to activate.');
+            });
+        });
+    </script>
+</body>
+</html>
